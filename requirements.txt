@@ -1,0 +1,43 @@
+# Web Framework
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+streamlit==1.41.0
+
+# AI
+anthropic>=0.40.0
+
+# Data Sources
+yfinance>=0.2.40
+requests>=2.31.0
+beautifulsoup4>=4.12.3
+feedparser>=6.0.11
+
+# Technical Analysis
+pandas>=2.2.0
+numpy>=1.26.0
+ta>=0.11.0
+
+# Database
+sqlalchemy>=2.0.25
+aiosqlite>=0.20.0
+alembic>=1.13.1
+
+# Authentication
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+python-multipart>=0.0.6
+
+# Utilities
+python-dotenv>=1.0.1
+pydantic>=2.6.0
+pydantic-settings>=2.1.0
+schedule>=1.2.1
+
+# Visualization
+plotly>=5.18.0
+
+# HTTP
+httpx>=0.26.0
+
+# Monitoring
+sentry-sdk>=1.40.0
