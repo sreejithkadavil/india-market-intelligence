@@ -6,7 +6,7 @@
   },
   "deploy": {
     "startCommand": "/app/start.sh",
-    "healthcheckPath": "/api/health",
+    "healthcheckPath": "/_stcore/health",
     "restartPolicyType": "ON_FAILURE",
     "numReplicas": 1
   }
