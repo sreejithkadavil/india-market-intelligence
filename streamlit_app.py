@@ -190,22 +190,22 @@ with col1:
     st.markdown("#### 📋 Morning Brief")
     st.markdown("Get your AI-powered morning market intelligence briefing")
     if st.button("Get Morning Brief", key="home_brief"):
-        st.switch_page("frontend/pages/1_📊_Dashboard.py")
+        st.switch_page("pages/1_📊_Dashboard.py")
 
 with col2:
     st.markdown("#### 🔍 Stock Screener")
     st.markdown("Search stocks using natural language powered by AI")
     if st.button("Open Screener", key="home_screener"):
-        st.switch_page("frontend/pages/2_🔍_Screener.py")
+        st.switch_page("pages/2_🔍_Screener.py")
 
 with col3:
     st.markdown("#### 💼 Portfolio")
     st.markdown("Analyze your portfolio health with AI insights")
     if st.button("Analyze Portfolio", key="home_portfolio"):
-        st.switch_page("frontend/pages/3_💼_Portfolio.py")
+        st.switch_page("pages/3_💼_Portfolio.py")
 
 with col4:
     st.markdown("#### 📰 News Impact")
     st.markdown("Track news and their impact on your stocks")
     if st.button("View News", key="home_news"):
-        st.switch_page("frontend/pages/4_📰_News.py")
+        st.switch_page("pages/4_📰_News.py")
