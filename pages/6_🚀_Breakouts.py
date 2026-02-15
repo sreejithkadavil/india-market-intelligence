@@ -50,7 +50,7 @@ col_universe, col_scan = st.columns([2, 1])
 with col_universe:
     universe = st.radio(
         "Stock Universe",
-        ["Nifty 50 (fastest)", "Nifty 100", "All 200+ (Nifty + Midcap)"],
+        ["Nifty 50 (fastest)", "Nifty 100", "All 200+ (Nifty + Midcap)", "SmallCap 250", "Full Universe 500+ (incl SmallCap)"],
         index=1,
         horizontal=True,
     )
@@ -63,11 +63,14 @@ universe_map = {
     "Nifty 50 (fastest)": "nifty50",
     "Nifty 100": "nifty100",
     "All 200+ (Nifty + Midcap)": "all",
+    "SmallCap 250": "smallcap",
+    "Full Universe 500+ (incl SmallCap)": "all_with_smallcap",
 }
 stock_list = universe_map[universe]
 
 if scan_btn:
-    with st.spinner(f"⏳ Scanning {universe} for bullish breakouts... This takes 1-3 minutes..."):
+    scan_time = "1-3 min" if "50" in universe or "100" in universe else "5-10 min" if "500" in universe else "3-5 min"
+    with st.spinner(f"⏳ Scanning {universe} for bullish breakouts... ({scan_time})"):
         data = api_get("/api/breakouts/scan", params={"stock_list": stock_list}, timeout=300)
 
     if data:

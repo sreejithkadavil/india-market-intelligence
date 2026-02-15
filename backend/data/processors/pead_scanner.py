@@ -22,7 +22,7 @@ from typing import Dict, List, Any, Optional
 from datetime import datetime, timedelta
 from backend.utils.logger import logger
 from backend.data.cache.memory_cache import cache
-from backend.data.sources.nse import NIFTY_50, NIFTY_NEXT_50, MIDCAP_100, SECTOR_MAP
+from backend.data.sources.nse import NIFTY_50, NIFTY_NEXT_50, MIDCAP_150, SMALLCAP_250, ALL_NSE_STOCKS, ALL_WITH_SMALLCAP, SECTOR_MAP
 
 
 def scan_pead(stock_list: str = "nifty100") -> Dict[str, Any]:
@@ -40,7 +40,11 @@ def scan_pead(stock_list: str = "nifty100") -> Dict[str, Any]:
     elif stock_list == "nifty100":
         symbols = NIFTY_50 + NIFTY_NEXT_50
     elif stock_list == "all":
-        symbols = NIFTY_50 + NIFTY_NEXT_50 + MIDCAP_100
+        symbols = ALL_NSE_STOCKS  # Nifty 50 + Next 50 + Midcap 150
+    elif stock_list == "smallcap":
+        symbols = SMALLCAP_250
+    elif stock_list == "all_with_smallcap":
+        symbols = ALL_WITH_SMALLCAP  # Full universe: ~500 stocks
     else:
         symbols = NIFTY_50 + NIFTY_NEXT_50
 
