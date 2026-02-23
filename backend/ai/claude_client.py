@@ -67,7 +67,7 @@ class ClaudeClient:
         for attempt in range(3):
             try:
                 response = self.client.messages.create(
-                    model="claude-sonnet-4-20250514",
+                    model=settings.CLAUDE_MODEL,
                     max_tokens=max_tokens,
                     temperature=temperature,
                     system=system,

@@ -11,6 +11,7 @@ class Settings(BaseSettings):
 
     # API Keys
     ANTHROPIC_API_KEY: str = ""
+    CLAUDE_MODEL: str = "claude-sonnet-4-5-20250929"
 
     # Database
     DATABASE_URL: str = "sqlite:///./india_market.db"

@@ -53,6 +53,169 @@ def growth_color(val):
     return "#00E676" if val > 0 else "#FF1744" if val < 0 else "#FFC107"
 
 
+# ============ HELPER FUNCTION: RENDER STOCK CARD ============
+def _render_pead_card(stock: dict, rank: int):
+    """Render a detailed PEAD stock card with growth, technicals, and trends."""
+    symbol = stock.get("symbol", "?")
+    name = stock.get("name", symbol)
+    sector = stock.get("sector", "")
+    price = stock.get("price", 0)
+    change = stock.get("change_pct", 0)
+    pead_score = stock.get("pead_score", 0)
+    surprise = stock.get("earnings_surprise_pct")
+    tech = stock.get("technicals", {})
+
+    # Score badge
+    if pead_score >= 60:
+        score_color = "#00E676"
+        score_label = "STRONG"
+    elif pead_score >= 40:
+        score_color = "#FFAB00"
+        score_label = "MODERATE"
+    elif pead_score >= 20:
+        score_color = "#2979FF"
+        score_label = "MILD"
+    else:
+        score_color = "#888"
+        score_label = "WEAK"
+
+    with st.container():
+        # Row 1: Header
+        h1, h2, h3, h4 = st.columns([2.5, 1.5, 1.5, 1.5])
+
+        with h1:
+            change_color = "#00E676" if change and change > 0 else "#FF1744" if change and change < 0 else "#888"
+            st.markdown(
+                f'<span style="font-size:1.2rem; font-weight:bold;">{rank}. {symbol}</span> '
+                f'<span style="color:#888; font-size:0.85rem;">{name} | {sector}</span><br>'
+                f'<span style="font-size:1.1rem;">₹{price:,.2f}</span> '
+                f'<span style="color:{change_color}; font-weight:bold;">{change:+.2f}%</span>' if isinstance(change, (int, float)) else
+                f'<span style="font-size:1.2rem; font-weight:bold;">{rank}. {symbol}</span> '
+                f'<span style="color:#888;">{name} | {sector}</span>',
+                unsafe_allow_html=True,
+            )
+
+        with h2:
+            st.markdown(
+                f'<div style="text-align:center;">'
+                f'<span style="background:{score_color}; color:#000; padding:3px 12px; border-radius:12px; '
+                f'font-weight:bold; font-size:0.9rem;">{score_label} {pead_score:.0f}/100</span><br>'
+                f'<span style="font-size:0.75rem; color:#888;">PEAD Score</span></div>',
+                unsafe_allow_html=True,
+            )
+
+        with h3:
+            if surprise is not None:
+                surp_color = "#00E676" if surprise > 0 else "#FF1744"
+                st.markdown(
+                    f'<div style="text-align:center;">'
+                    f'<span style="color:{surp_color}; font-size:1.2rem; font-weight:bold;">{surprise:+.1f}%</span><br>'
+                    f'<span style="font-size:0.75rem; color:#888;">Earnings Surprise</span></div>',
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown('<div style="text-align:center; color:#888;">No surprise data</div>', unsafe_allow_html=True)
+
+        with h4:
+            verdict = tech.get("technical_verdict", "N/A")
+            v_color = "#00E676" if "Bullish" in verdict else "#FF1744" if "Bearish" in verdict else "#FFC107"
+            st.markdown(
+                f'<div style="text-align:center;">'
+                f'<span style="color:{v_color}; font-weight:bold;">{verdict}</span><br>'
+                f'<span style="font-size:0.75rem; color:#888;">Technical Verdict</span></div>',
+                unsafe_allow_html=True,
+            )
+
+        # Row 2: Growth metrics
+        with st.expander(f"📊 Growth & Technicals for {symbol}"):
+            gc1, gc2, gc3, gc4 = st.columns(4)
+
+            with gc1:
+                st.markdown("**📈 Revenue Growth**")
+                qoq = stock.get("revenue_qoq_growth")
+                yoy = stock.get("revenue_yoy_growth")
+                st.markdown(f"QoQ: **{fmt_growth(qoq)}**" if qoq else "QoQ: N/A")
+                st.markdown(f"YoY: **{fmt_growth(yoy)}**" if yoy else "YoY: N/A")
+                rev = stock.get("latest_revenue")
+                st.markdown(f"Latest: {fmt_cr(rev)}")
+
+            with gc2:
+                st.markdown("**💰 Profit Growth**")
+                pqoq = stock.get("net_profit_qoq_growth")
+                pyoy = stock.get("net_profit_yoy_growth")
+                st.markdown(f"QoQ: **{fmt_growth(pqoq)}**" if pqoq else "QoQ: N/A")
+                st.markdown(f"YoY: **{fmt_growth(pyoy)}**" if pyoy else "YoY: N/A")
+                npm = stock.get("net_margin")
+                st.markdown(f"Net Margin: {npm:.1f}%" if npm else "Net Margin: N/A")
+
+            with gc3:
+                st.markdown("**📊 EBITDA & Margins**")
+                eqoq = stock.get("ebitda_qoq_growth")
+                eyoy = stock.get("ebitda_yoy_growth")
+                st.markdown(f"EBITDA QoQ: **{fmt_growth(eqoq)}**" if eqoq else "EBITDA QoQ: N/A")
+                st.markdown(f"EBITDA YoY: **{fmt_growth(eyoy)}**" if eyoy else "EBITDA YoY: N/A")
+                em = stock.get("ebitda_margin")
+                om = stock.get("operating_margin")
+                st.markdown(f"EBITDA Margin: {em:.1f}%" if em else "EBITDA Margin: N/A")
+                st.markdown(f"Oper Margin: {om:.1f}%" if om else "")
+
+            with gc4:
+                st.markdown("**🔧 Technicals**")
+                rsi = tech.get("rsi")
+                st.markdown(f"RSI: {rsi:.0f} ({tech.get('rsi_signal', '')})" if rsi else "RSI: N/A")
+                st.markdown(f"MACD: {'Bullish' if tech.get('macd_bullish') else 'Bearish'}" if tech.get("macd_bullish") is not None else "MACD: N/A")
+                st.markdown(f"ADX: {tech.get('adx', 'N/A')} ({tech.get('trend_strength', '')})")
+                vr = tech.get("volume_ratio")
+                st.markdown(f"Volume: {vr:.1f}x avg" if vr else "Volume: N/A")
+                r5 = tech.get("return_5d")
+                r20 = tech.get("return_20d")
+                r3m = tech.get("return_3m")
+                st.markdown(f"5D: {r5:+.1f}% | 20D: {r20:+.1f}% | 3M: {r3m:+.1f}%" if r5 and r20 and r3m else "")
+
+            # Revenue trend chart
+            rev_trend = stock.get("revenue_trend", [])
+            profit_trend = stock.get("profit_trend", [])
+
+            if rev_trend and len(rev_trend) >= 2:
+                tc1, tc2 = st.columns(2)
+
+                with tc1:
+                    fig_rev = go.Figure()
+                    fig_rev.add_trace(go.Bar(
+                        x=[r["quarter"] for r in rev_trend],
+                        y=[r["revenue"] / 10000000 for r in rev_trend],
+                        marker_color="#2979FF",
+                        text=[f"₹{r['revenue']/10000000:,.0f} Cr" for r in rev_trend],
+                        textposition="outside",
+                    ))
+                    fig_rev.update_layout(
+                        title=f"{symbol} Revenue Trend (₹ Cr)", height=280,
+                        template="plotly_dark", margin=dict(l=40, r=40, t=40, b=40),
+                        yaxis_title="₹ Crores",
+                    )
+                    st.plotly_chart(fig_rev, use_container_width=True)
+
+                with tc2:
+                    if profit_trend and len(profit_trend) >= 2:
+                        fig_profit = go.Figure()
+                        colors = ["#00E676" if p["net_income"] > 0 else "#FF1744" for p in profit_trend]
+                        fig_profit.add_trace(go.Bar(
+                            x=[p["quarter"] for p in profit_trend],
+                            y=[p["net_income"] / 10000000 for p in profit_trend],
+                            marker_color=colors,
+                            text=[f"₹{p['net_income']/10000000:,.0f} Cr" for p in profit_trend],
+                            textposition="outside",
+                        ))
+                        fig_profit.update_layout(
+                            title=f"{symbol} Net Profit Trend (₹ Cr)", height=280,
+                            template="plotly_dark", margin=dict(l=40, r=40, t=40, b=40),
+                            yaxis_title="₹ Crores",
+                        )
+                        st.plotly_chart(fig_profit, use_container_width=True)
+
+        st.divider()
+
+
 # ============ PAGE HEADER ============
 st.markdown("# 💰 PEAD Finder")
 st.markdown("### Post-Earnings Announcement Drift — Find underpriced earnings winners")
@@ -289,166 +452,3 @@ else:
     5. **Ranks by PEAD score** — combined metric of surprise + growth + technical confirmation
     """)
     st.info("👆 Select a stock universe and click **SCAN EARNINGS** to find PEAD opportunities.")
-
-
-# ============ HELPER FUNCTION: RENDER STOCK CARD ============
-def _render_pead_card(stock: dict, rank: int):
-    """Render a detailed PEAD stock card with growth, technicals, and trends."""
-    symbol = stock.get("symbol", "?")
-    name = stock.get("name", symbol)
-    sector = stock.get("sector", "")
-    price = stock.get("price", 0)
-    change = stock.get("change_pct", 0)
-    pead_score = stock.get("pead_score", 0)
-    surprise = stock.get("earnings_surprise_pct")
-    tech = stock.get("technicals", {})
-
-    # Score badge
-    if pead_score >= 60:
-        score_color = "#00E676"
-        score_label = "STRONG"
-    elif pead_score >= 40:
-        score_color = "#FFAB00"
-        score_label = "MODERATE"
-    elif pead_score >= 20:
-        score_color = "#2979FF"
-        score_label = "MILD"
-    else:
-        score_color = "#888"
-        score_label = "WEAK"
-
-    with st.container():
-        # Row 1: Header
-        h1, h2, h3, h4 = st.columns([2.5, 1.5, 1.5, 1.5])
-
-        with h1:
-            change_color = "#00E676" if change and change > 0 else "#FF1744" if change and change < 0 else "#888"
-            st.markdown(
-                f'<span style="font-size:1.2rem; font-weight:bold;">{rank}. {symbol}</span> '
-                f'<span style="color:#888; font-size:0.85rem;">{name} | {sector}</span><br>'
-                f'<span style="font-size:1.1rem;">₹{price:,.2f}</span> '
-                f'<span style="color:{change_color}; font-weight:bold;">{change:+.2f}%</span>' if isinstance(change, (int, float)) else
-                f'<span style="font-size:1.2rem; font-weight:bold;">{rank}. {symbol}</span> '
-                f'<span style="color:#888;">{name} | {sector}</span>',
-                unsafe_allow_html=True,
-            )
-
-        with h2:
-            st.markdown(
-                f'<div style="text-align:center;">'
-                f'<span style="background:{score_color}; color:#000; padding:3px 12px; border-radius:12px; '
-                f'font-weight:bold; font-size:0.9rem;">{score_label} {pead_score:.0f}/100</span><br>'
-                f'<span style="font-size:0.75rem; color:#888;">PEAD Score</span></div>',
-                unsafe_allow_html=True,
-            )
-
-        with h3:
-            if surprise is not None:
-                surp_color = "#00E676" if surprise > 0 else "#FF1744"
-                st.markdown(
-                    f'<div style="text-align:center;">'
-                    f'<span style="color:{surp_color}; font-size:1.2rem; font-weight:bold;">{surprise:+.1f}%</span><br>'
-                    f'<span style="font-size:0.75rem; color:#888;">Earnings Surprise</span></div>',
-                    unsafe_allow_html=True,
-                )
-            else:
-                st.markdown('<div style="text-align:center; color:#888;">No surprise data</div>', unsafe_allow_html=True)
-
-        with h4:
-            verdict = tech.get("technical_verdict", "N/A")
-            v_color = "#00E676" if "Bullish" in verdict else "#FF1744" if "Bearish" in verdict else "#FFC107"
-            st.markdown(
-                f'<div style="text-align:center;">'
-                f'<span style="color:{v_color}; font-weight:bold;">{verdict}</span><br>'
-                f'<span style="font-size:0.75rem; color:#888;">Technical Verdict</span></div>',
-                unsafe_allow_html=True,
-            )
-
-        # Row 2: Growth metrics
-        with st.expander(f"📊 Growth & Technicals for {symbol}"):
-            gc1, gc2, gc3, gc4 = st.columns(4)
-
-            with gc1:
-                st.markdown("**📈 Revenue Growth**")
-                qoq = stock.get("revenue_qoq_growth")
-                yoy = stock.get("revenue_yoy_growth")
-                st.markdown(f"QoQ: **{fmt_growth(qoq)}**" if qoq else "QoQ: N/A")
-                st.markdown(f"YoY: **{fmt_growth(yoy)}**" if yoy else "YoY: N/A")
-                rev = stock.get("latest_revenue")
-                st.markdown(f"Latest: {fmt_cr(rev)}")
-
-            with gc2:
-                st.markdown("**💰 Profit Growth**")
-                pqoq = stock.get("net_profit_qoq_growth")
-                pyoy = stock.get("net_profit_yoy_growth")
-                st.markdown(f"QoQ: **{fmt_growth(pqoq)}**" if pqoq else "QoQ: N/A")
-                st.markdown(f"YoY: **{fmt_growth(pyoy)}**" if pyoy else "YoY: N/A")
-                npm = stock.get("net_margin")
-                st.markdown(f"Net Margin: {npm:.1f}%" if npm else "Net Margin: N/A")
-
-            with gc3:
-                st.markdown("**📊 EBITDA & Margins**")
-                eqoq = stock.get("ebitda_qoq_growth")
-                eyoy = stock.get("ebitda_yoy_growth")
-                st.markdown(f"EBITDA QoQ: **{fmt_growth(eqoq)}**" if eqoq else "EBITDA QoQ: N/A")
-                st.markdown(f"EBITDA YoY: **{fmt_growth(eyoy)}**" if eyoy else "EBITDA YoY: N/A")
-                em = stock.get("ebitda_margin")
-                om = stock.get("operating_margin")
-                st.markdown(f"EBITDA Margin: {em:.1f}%" if em else "EBITDA Margin: N/A")
-                st.markdown(f"Oper Margin: {om:.1f}%" if om else "")
-
-            with gc4:
-                st.markdown("**🔧 Technicals**")
-                rsi = tech.get("rsi")
-                st.markdown(f"RSI: {rsi:.0f} ({tech.get('rsi_signal', '')})" if rsi else "RSI: N/A")
-                st.markdown(f"MACD: {'Bullish' if tech.get('macd_bullish') else 'Bearish'}" if tech.get("macd_bullish") is not None else "MACD: N/A")
-                st.markdown(f"ADX: {tech.get('adx', 'N/A')} ({tech.get('trend_strength', '')})")
-                vr = tech.get("volume_ratio")
-                st.markdown(f"Volume: {vr:.1f}x avg" if vr else "Volume: N/A")
-                r5 = tech.get("return_5d")
-                r20 = tech.get("return_20d")
-                r3m = tech.get("return_3m")
-                st.markdown(f"5D: {r5:+.1f}% | 20D: {r20:+.1f}% | 3M: {r3m:+.1f}%" if r5 and r20 and r3m else "")
-
-            # Revenue trend chart
-            rev_trend = stock.get("revenue_trend", [])
-            profit_trend = stock.get("profit_trend", [])
-
-            if rev_trend and len(rev_trend) >= 2:
-                tc1, tc2 = st.columns(2)
-
-                with tc1:
-                    fig_rev = go.Figure()
-                    fig_rev.add_trace(go.Bar(
-                        x=[r["quarter"] for r in rev_trend],
-                        y=[r["revenue"] / 10000000 for r in rev_trend],
-                        marker_color="#2979FF",
-                        text=[f"₹{r['revenue']/10000000:,.0f} Cr" for r in rev_trend],
-                        textposition="outside",
-                    ))
-                    fig_rev.update_layout(
-                        title=f"{symbol} Revenue Trend (₹ Cr)", height=280,
-                        template="plotly_dark", margin=dict(l=40, r=40, t=40, b=40),
-                        yaxis_title="₹ Crores",
-                    )
-                    st.plotly_chart(fig_rev, use_container_width=True)
-
-                with tc2:
-                    if profit_trend and len(profit_trend) >= 2:
-                        fig_profit = go.Figure()
-                        colors = ["#00E676" if p["net_income"] > 0 else "#FF1744" for p in profit_trend]
-                        fig_profit.add_trace(go.Bar(
-                            x=[p["quarter"] for p in profit_trend],
-                            y=[p["net_income"] / 10000000 for p in profit_trend],
-                            marker_color=colors,
-                            text=[f"₹{p['net_income']/10000000:,.0f} Cr" for p in profit_trend],
-                            textposition="outside",
-                        ))
-                        fig_profit.update_layout(
-                            title=f"{symbol} Net Profit Trend (₹ Cr)", height=280,
-                            template="plotly_dark", margin=dict(l=40, r=40, t=40, b=40),
-                            yaxis_title="₹ Crores",
-                        )
-                        st.plotly_chart(fig_profit, use_container_width=True)
-
-        st.divider()
