@@ -117,6 +117,26 @@ class AICache(Base):
 
 
 # Database engine and session factory
+class Type2Watchlist(Base):
+    """Tracks Type 2 discovery candidates added to user watchlist."""
+    __tablename__ = "type2_watchlist"
+    __table_args__ = (UniqueConstraint("symbol"),)
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    symbol = Column(String(20), nullable=False)
+    name = Column(String(255), default="")
+    sector = Column(String(100), default="")
+    thesis_score = Column(Integer, default=0)
+    structural_pattern = Column(String(100), default="")
+    thesis_narrative = Column(Text)
+    status = Column(String(20), default="WATCH")   # WATCH | LIVE | INVALIDATED
+    alert_type = Column(String(50), default="")
+    catalyst_label = Column(String(100), default="")
+    added_at = Column(DateTime, default=datetime.utcnow)
+    last_updated = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    notes = Column(Text, default="")
+
+
 def get_engine():
     """Create database engine based on settings."""
     url = settings.DATABASE_URL
