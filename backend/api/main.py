@@ -2,7 +2,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.db.models import init_db
-from backend.api.routes import market_brief, screener, portfolio, news, breakouts, pead
+from backend.api.routes import market_brief, screener, portfolio, news, breakouts, pead, quant_engine
 from backend.utils.logger import logger
 from backend.utils.config import settings
 
@@ -28,6 +28,7 @@ app.include_router(portfolio.router, prefix="/api/portfolio", tags=["Portfolio"]
 app.include_router(news.router, prefix="/api/news", tags=["News"])
 app.include_router(breakouts.router, prefix="/api/breakouts", tags=["Breakout Scanner"])
 app.include_router(pead.router, prefix="/api/pead", tags=["PEAD Scanner"])
+app.include_router(quant_engine.router, prefix="/api/quant", tags=["Quant Engine"])
 
 
 @app.on_event("startup")
