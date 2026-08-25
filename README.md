@@ -39,6 +39,23 @@ AI-powered stock market analysis platform for Indian retail investors. Built wit
 - Stochastic Oscillator, ADX, ATR, OBV
 - Signal detection (oversold/overbought, crossovers, volume surges)
 
+### 🧮 Quantitative Investment Engine
+Full-stack quant research pipeline for a single stock:
+- Longest available price/fundamental history, corporate-action aware (splits, dividends)
+- Automatic peer identification (business-model fit, not just same-sector) with AI-written rationale
+- Normalized performance & risk (CAGR, alpha vs Nifty/sector, drawdown, Sharpe/Sortino, beta)
+- Fundamental-vs-price return decomposition (earnings growth vs P/E re-rating vs dividends)
+- Valuation history & percentile bands (P/E, EV/EBITDA, P/B, Price/FCF) with an undervalued→expensive verdict
+- Technicals combined with fundamentals & regime (never read in isolation)
+- Multi-horizon momentum (1/3/6/12/24m) vs Nifty 500, sector index, and peer basket
+- Factor exposures (momentum, value, quality, growth, size, volatility, profitability, leverage)
+- Market regime detection (Nifty trend, India VIX, INR, crude) with historical analogs
+- Event study around earnings and corporate actions vs benchmark
+- Ensemble prediction engine (Logistic Regression + Gradient Boosting) with walk-forward validation,
+  benchmarked against buy-and-hold and SMA crossover — explicitly states when it has no reliable edge
+- Weighted FUNDAMENTAL / QUANT / VALUATION / RISK scores and a combined Investment Attractiveness Score,
+  with a final fair-value range, bear/base/bull case, and BUY→SELL verdict
+
 ---
 
 ## 🚀 Quick Start (Local)
@@ -192,6 +209,7 @@ india-market-intelligence/
 | `/api/news/market` | GET | Market news + AI summary |
 | `/api/news/stock/{symbol}` | GET | Stock news + analysis |
 | `/api/news/analyze-headline` | POST | Analyze a headline |
+| `/api/quant/analyze/{symbol}` | GET | Full Quantitative Investment Engine analysis |
 
 ---
 
